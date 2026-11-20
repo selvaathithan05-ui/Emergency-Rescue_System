@@ -1,0 +1,14 @@
+fastapi==0.115.12
+python-multipart==0.0.20
+uvicorn[standard]==0.34.0
+alembic==1.15.2
+SQLAlchemy==2.0.40
+pydantic-settings==2.8.1
+python-jose[cryptography]==3.4.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+networkx==3.4.2
+scikit-learn==1.6.1
+numpy==2.2.4
+pytest==8.3.5
+httpx==0.28.1

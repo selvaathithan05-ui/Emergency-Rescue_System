@@ -1,0 +1,52 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://ers:ers@db:5432/ers
+      SECRET_KEY: ${SECRET_KEY:-local-demo-secret-change-before-deploy}
+      CORS_ORIGINS: http://localhost:3000
+      ROUTING_PROVIDER: ${ROUTING_PROVIDER:-osrm}
+      OSRM_BASE_URL: ${OSRM_BASE_URL:-https://router.project-osrm.org}
+      ORS_API_KEY: ${ORS_API_KEY:-}
+      TOMTOM_API_KEY: ${TOMTOM_API_KEY:-}
+      GEOSPATIAL_USER_AGENT: ${GEOSPATIAL_USER_AGENT:-ERS-Emergency-Route-Intelligence/1.0}
+      NOMINATIM_URL: ${NOMINATIM_URL:-https://nominatim.openstreetmap.org}
+      OVERPASS_URL: ${OVERPASS_URL:-https://overpass-api.de/api/interpreter}
+      ROUTE_IMPROVEMENT_THRESHOLD: ${ROUTE_IMPROVEMENT_THRESHOLD:-0.1}
+      ROUTE_RECALC_MIN_INTERVAL_SECONDS: ${ROUTE_RECALC_MIN_INTERVAL_SECONDS:-60}
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on:
+      - backend
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: ers
+      POSTGRES_USER: ers
+      POSTGRES_PASSWORD: ers
+    ports:
+      - "5432:5432"
+    volumes:
+      - ers_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ers -d ers"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  ers_db_data:
+  frontend_node_modules:

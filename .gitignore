@@ -1,0 +1,16 @@
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.db
+.pytest_cache/
+.venv/
+
+# Node.js
+node_modules/
+.next/
+coverage/
